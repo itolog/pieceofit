@@ -64,30 +64,28 @@ export function useModel({ addMessage }: UseModelOptions) {
   const verifyModel = useCallback(async (): Promise<boolean> => {
     const result = await llmModelService.checkModelAvailable();
 
-    return (
-      match(result)
-        .with({ status: "available" }, () => {
-          modelAvailableRef.current = true;
-          return true;
-        })
-        .with({ status: "missing" }, () => {
-          modelAvailableRef.current = false;
-          const active = llmModelService.getModel();
-          addMessage(
-            "Bot",
-            `Error: Model "${active}" is not available. Please pull the model first using: ollama pull ${active}`,
-          );
-          return false;
-        })
-        // Nothing was learned about the model, so leave availability unknown
-        // (null) rather than blocking translation on a guess.
-        .with({ status: "unreachable" }, { status: "timeout" }, (failure) => {
-          modelAvailableRef.current = null;
-          reportTagsFailure(failure);
-          return false;
-        })
-        .exhaustive()
-    );
+    return match(result)
+      .with({ status: "available" }, () => {
+        modelAvailableRef.current = true;
+        return true;
+      })
+      .with({ status: "missing" }, () => {
+        modelAvailableRef.current = false;
+        const active = llmModelService.getModel();
+        addMessage(
+          "Bot",
+          `Error: Model "${active}" is not available. Please pull the model first using: ollama pull ${active}`,
+        );
+        return false;
+      })
+      // Nothing was learned about the model, so leave availability unknown
+      // (null) rather than blocking translation on a guess.
+      .with({ status: "unreachable" }, { status: "timeout" }, (failure) => {
+        modelAvailableRef.current = null;
+        reportTagsFailure(failure);
+        return false;
+      })
+      .exhaustive();
   }, [addMessage, reportTagsFailure]);
 
   // Startup: adapt to whatever Ollama has installed instead of trusting the
