@@ -12,7 +12,12 @@ alternatives that were tried and reverted, so nobody retries them. Referenced fr
   what the app itself runs on. Verified: inside the repo `bun run node -e …` reports
   `process.versions.bun`, outside it reports Node.
 - `bun run build` produces a **standalone binary** (`dist/llm-translator`) via
-  `bun build --compile --minify`.
+  `bun build --compile --aot --trim`, Bun's ahead-of-time compiler. That is the long form of
+  `bun compile`, which knip 6.59 reports as an unlisted binary. Against `bun build --compile --minify
+  --trim` on Bun 1.5.0 (macOS arm64) the size is the same (73 MB), but startup drops from ~80
+  to ~25 ms and idle memory from ~95 to ~56 MB. What it costs: it only builds for the platform
+  it runs on, type errors fail the build, and the binary does not read `.env`. The build warns
+  (TS100082) about a `Worker` inside `langsmith`; translation works regardless.
 - **`react-devtools-core` is a local no-op stub** (`stubs/react-devtools-core/`, wired in as a
   `file:` dependency). Ink's `devtools.js` has a top-level static import of it, and `--compile`
   bundles that file regardless of the `DEV` guard around it, so the name must resolve — the stub

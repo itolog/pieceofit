@@ -14,6 +14,11 @@ the root is the finish line — lint, format, types, tests and dead code in one 
 its own — then installs from `bun.lock`. This is the one to reach for when module resolution
 misbehaves: the dependency tree comes back exactly as locked.
 
+It is also the fix when tests start failing right after a Bun upgrade: Vitest keeps transformed
+modules in `node_modules/.vitest-cache`, and entries written by one Bun version can break under
+another (1.4.2 → 1.5.0 failed every `decisions` test file with `Cannot read properties of
+undefined (reading 'config')`). Removing just that folder is enough.
+
 `deps:reset` deletes `bun.lock` on top of that, so the tree is resolved from scratch. Direct
 dependencies stay put (`exact = true` pins them), but transitive ones drift to whatever
 satisfies their ranges today. Only two situations call for it: a structurally broken lockfile
