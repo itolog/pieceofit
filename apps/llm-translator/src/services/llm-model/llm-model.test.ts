@@ -61,7 +61,10 @@ const streamRejectingOnAbort = () =>
     (_input, opts: { signal?: AbortSignal }) =>
       new Promise((_resolve, reject) => {
         const signal = opts.signal;
-        if (signal?.aborted) return reject(abortError());
+        if (signal?.aborted) {
+          reject(abortError());
+          return;
+        }
         signal?.addEventListener("abort", () => reject(abortError()), {
           once: true,
         });

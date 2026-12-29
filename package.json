@@ -41,7 +41,7 @@
     "lefthook": "2.3.3",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
-    "oxlint-tsgolint": "7.1.2000",
+    "tsrs": "7.1.0",
     "turbo": "2.11.18"
   },
   "devEngines": {

@@ -71,10 +71,10 @@ of `ignorePatterns`.
 
 ## Type-aware rules
 
-The two `typescript/*` promise rules in `./base` need type information, which only
-`oxlint-tsgolint` provides. They run only while the **repo-root** config sets
+The two `typescript/*` promise rules in `./base` need type information, which oxlint
+gets from `tsrs`. They run only while the **repo-root** config sets
 `options: { typeAware: true }` — oxlint reads that option from the root config alone,
-so it cannot ship in this preset. `oxlint-tsgolint` is a root devDependency for the
+so it cannot ship in this preset. `tsrs` is a root devDependency for the
 same reason: it is a binary the root oxlint run spawns, not something this package
 imports.
 

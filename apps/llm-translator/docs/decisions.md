@@ -91,16 +91,17 @@ a path into `node_modules` — and it means `tsc` type-checks them (they are in 
   config only (oxlint ignores it in nested ones), and it is a switch for the whole run, so
   it lives in the root `oxlint.config.ts` and covers this app too. The `typescript/*`
   type-aware rules themselves (`no-floating-promises`, `no-misused-promises`) are ordinary
-  rules in the shared base. They run through `oxlint-tsgolint`, a separate binary that
-  oxlint spawns — so it is a root devDependency, next to the oxlint that launches it, not
-  a dependency of the preset package. Coverage is wider than this app's `include`: the
-  shared presets are part of its program through their imports, and files outside every
+  rules in the shared base. They run through `tsrs`, a separate binary that oxlint spawns
+  — so it is a root devDependency, next to the oxlint that launches it, not a dependency
+  of the preset package. It replaced `oxlint-tsgolint`; oxlint picks the backend by which
+  package is installed, with no config for it, so keep only one of the two.
+  Coverage is wider than this app's `include`: the shared presets are part of its program through their imports, and files outside every
   tsconfig (the root `oxlint.config.ts` / `oxfmt.config.ts`) still get type information —
   `no-floating-promises` fires there too.
   **A broken `tsconfig.json` hides every type-aware finding** for its program: oxlint
-  reports only `Invalid tsconfig`, without naming the cause. Run `tsc --noEmit` in the
-  package to see which option is wrong. The run still fails, so nothing slips through,
-  but the other findings only appear once the tsconfig is fixed.
+  reports only `Invalid tsconfig`, with the offending option in the help text (seen with
+  oxlint 1.100 and `tsrs` 7.1.0; older versions left it out). The run still fails,
+  so nothing slips through, but the other findings only appear once the tsconfig is fixed.
 - **Type check:** `tsc --noEmit`, per package, as the `check-types` turbo task. oxlint's
   `options.typeCheck` / `--type-check` (which adds TypeScript's own errors to the lint run)
   was evaluated against it with oxlint 1.89 and `oxlint-tsgolint` 7.0.2004, and **not
@@ -109,16 +110,15 @@ a path into `node_modules` — and it means `tsc` type-checks them (they are in 
   - it reports type errors only for the files being linted, and pre-commit lints staged
     files only, so a caller broken by a signature change in another file would get
     through; `tsc` checks the whole program;
-  - a broken `tsconfig.json` comes out as a bare `Invalid tsconfig` (see above), where
-    `tsc` names the offending option;
+  - a broken `tsconfig.json` came out as a bare `Invalid tsconfig`, where `tsc` names the
+    offending option (no longer true, see above);
   - it moves type checking from the per-package, separately cached `check-types` into the
     root lint task, which reruns on any change anywhere in the repo;
   - the flag is marked experimental.
 
   The gain does not pay for that: about 150 ms less CPU per run, no change to `verify`
   wall time (its tasks run in parallel), and type checking of the two root config files,
-  which no tsconfig covers. Revisit once the flag is no longer experimental and reports
-  tsconfig errors properly.
+  which no tsconfig covers. Revisit once the flag is no longer experimental.
 
 - **Format:** [oxfmt](https://oxc.rs/) — `oxfmt.config.ts` spreads
   `@pieceofit/oxfmt-config/react` (the `react` import group is the only thing that preset
