@@ -61,14 +61,14 @@ yourself.
 
 ### Tests
 
-Vitest, per app. Run them from the app directory (`apps/llm-translator`):
+Vitest, per app. Run them from the app directory:
 
-| Command                       | What it does                                                   |
-| ----------------------------- | -------------------------------------------------------------- |
-| `bun run test:unit`           | the whole suite, once                                          |
-| `bun run test:unit <pattern>` | only files matching the pattern (e.g. `use-chat`)              |
-| `bun run test:unit-watch`     | watch mode                                                     |
-| `bun run test:unit-coverage`  | coverage; **fails below the thresholds** in `vitest.config.ts` |
+| Command                       | What it does                                                                          |
+| ----------------------------- | ------------------------------------------------------------------------------------- |
+| `bun run test:unit`           | the whole suite, once                                                                 |
+| `bun run test:unit <pattern>` | only files matching the pattern (e.g. `use-chat`)                                     |
+| `bun run test:unit-watch`     | watch mode                                                                            |
+| `bun run test:unit-coverage`  | `llm-translator` only: coverage; **fails below the thresholds** in `vitest.config.ts` |
 
 **Never `bun test`** — that is Bun's own runner (different runtime, incompatible APIs). The
 script is named `test:unit` rather than `test` precisely so IDE runners, which drop the `run`
@@ -114,6 +114,11 @@ A new workspace joins the turbo graph by what it declares, nothing else register
 versions to ranges.
 
 ## Conventions
+
+**Docs change with the behaviour they describe.** When you change behaviour, rename or move
+something, `git grep` its old name across `*.md`, comments and user-facing strings, and fix what
+no longer holds in the same change. Write down the _why_ and the constraints, not a retelling of
+the code: that is the part that goes stale.
 
 Project-agnostic house rules live in `.claude/rules/` and load automatically:
 `module-architecture.md` (folder-per-module, barrels, naming, where a helper goes) and

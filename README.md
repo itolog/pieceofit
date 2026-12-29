@@ -2,6 +2,7 @@
 
 A Bun + Turborepo monorepo.
 
+- `decisions` — a Vite + React page for trying Ollama decision models
 - `llm-translator` — a terminal translation app ([Ink](https://term.ink/) + LangChain +
   [Ollama](https://ollama.com/)) run by [Bun](https://bun.sh/)
 
@@ -24,4 +25,5 @@ dependencies stay put (`exact = true` pins them), but transitive ones drift to w
 satisfies their ranges today. Only two situations call for it: a structurally broken lockfile
 (bad merge, hand edit), or a registry change — resolved URLs are baked into `bun.lock` and no
 reinstall rewrites them. Running it out of habit is how a routine `node_modules` fix quietly
-reshuffles the tree.
+reshuffles the tree. It also re-applies the 3-day `minimumReleaseAge` from `bunfig.toml`, so it
+fails while a pinned version is younger than that.

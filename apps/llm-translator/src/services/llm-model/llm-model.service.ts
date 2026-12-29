@@ -44,8 +44,7 @@ class LlmModelService {
   private rebuild(): void {
     this.llm = new ChatOllama({
       // Same host as fetchTags() — without this, inference falls back to the
-      // library default and could diverge from the /api/tags checks (and from
-      // an OLLAMA_URL override).
+      // library default and could diverge from the /api/tags checks.
       baseUrl: appConfig.OLLAMA_BASE_URL,
       model: this.model,
       temperature: this.temperature,

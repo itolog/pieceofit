@@ -9,8 +9,11 @@ registry = "https://registry.npmjs.org/"
 # Eliminates dependency drift through semver ranges
 exact = true
 
-# Only install package versions published at least 3 days ago
-#minimumReleaseAge = 259200
+# Only install package versions published at least 3 days ago: a hijacked release is
+# usually caught and pulled within hours. Versions already in bun.lock still install, and
+# `bun audit fix` ignores the limit for security fixes. For one urgent package, pass
+# `--minimum-release-age=0` to that command instead of editing this line.
+minimumReleaseAge = 259200
 
 [install.lockfile]
 # Always write the lockfile — guarantees reproducibility and integrity

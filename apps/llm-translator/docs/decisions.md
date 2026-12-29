@@ -45,7 +45,8 @@ alternatives that were tried and reverted, so nobody retries them. Referenced fr
 
 - The translation chain (`prompt.pipe(llm)`) is built once in the `LlmModelService` constructor,
   not per request. The service is a singleton `llmModelService` and owns request orchestration
-  (timeout, abort, retry, text cleaning); `useChat` only owns the per-submit `AbortController`.
+  (timeout, abort, retry, text cleaning); `useTranslation` only owns the per-submit
+  `AbortController`.
 - **The service is the single source of truth for the active model + temperature** (seeded from
   `defaultModelConfig`; `setModel`/`setTemperature` rebuild the chain). React reads them via
   `subscribe` + `getModel`/`getTemperature` through `useSyncExternalStore` (in `useModel`) — there
@@ -54,7 +55,7 @@ alternatives that were tried and reverted, so nobody retries them. Referenced fr
   connection to Ollama. `withRetry` does **not** retry `AbortError` — user cancellation is
   intentional.
 - **Startup model resolution** — the configured `MODEL` is a _preferred_ default, not a hard
-  requirement. On mount `useChat` calls `resolveStartupModel()` (`/api/tags`): `"ok"` if
+  requirement. On mount `useModel` calls `resolveStartupModel()` (`/api/tags`): `"ok"` if
   installed; `"no-models"` → posts a "pull one first" notice and blocks translation; `"fallback"`
   → switches to the first installed model and tells the user (so the app works on any machine).
   `verifyModel()` still warns after a manual `/model <name>` switch.
