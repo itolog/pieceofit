@@ -10,12 +10,12 @@ the root as the finish line) are in [the root CLAUDE.md](../../CLAUDE.md).
   and `preview` (`vite.config.ts`), so there is no CORS setup. Do not point `fetch` at
   `localhost:11434` directly.
 - **`src/components/ui/` and `src/lib/` belong to the shadcn CLI.** `shadcn add`
-  writes and overwrites them, so they are excluded from oxlint and knip and do not follow
-  the folder-per-module rule. Do not edit them by hand; wrap or compose instead.
+  writes and overwrites them, so knip ignores both, oxlint ignores `src/components/ui/`, and
+  neither follows the folder-per-module rule. Do not edit them by hand; wrap or compose instead.
 - **The form keeps every question type's fields on each question.** Switching the type
   hides fields instead of deleting them; `decisionFormSchema` validates only the active
   type's fields (superRefine) and `toRequest` sends only those. A new type-specific field
-  needs all three: the schema, its superRefine branch, and `toRequest`.
+  needs all three: the schema, its superRefine branch, and `toQuestion` (`toRequest` calls it).
 - **Wire responses are parsed with zod** (`services/ollama/ollama.schema.ts`), never
   cast. Request types are plain TS in `types/decision.type.ts`, because the page builds
   them itself.

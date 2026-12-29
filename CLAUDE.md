@@ -32,9 +32,8 @@ with no argument lists every script; that list is the source of truth, not this 
 
 **Run `bun run verify` before considering a task done, from the repo root, and fix what it
 reports.** It is the finish line — lint, format, types, unit tests and dead code in one turbo
-graph: ~2 s cold, single-digit milliseconds when nothing changed, so there is no cost to running
-it often. A green package-level check means nothing while the repo is red, which is why the only
-`verify` lives at the root.
+graph, cached, so run it often. A green package-level check means nothing while the repo is red,
+which is why the only `verify` lives at the root.
 
 | Command                | What it covers                      |
 | ---------------------- | ----------------------------------- |
@@ -76,24 +75,17 @@ word, cannot start the wrong one.
 
 ## Where checks live
 
-Lint, format and dead-code analysis are **root-level**: `oxlint`, `oxfmt` and `knip` walk the
-whole repo in one pass, so they are not repeated per package. A package still owns its _rules_ —
-a nested `oxlint.config.ts` / `oxfmt.config.ts` **replaces** the root one for that package's
-files rather than merging, and the root run picks it up automatically. What stays per-package is
-the check that needs its own `tsconfig`: `tsc --noEmit`, plus that package's tests.
+Lint, format and dead-code analysis run **only from the root**, over the whole repo in one pass;
+a package does not report those problems on its own. Per package there is only `tsc --noEmit`
+and that package's tests.
 
-Consequence worth knowing: a package does not report lint, formatting or dead-code problems on
-its own. Those surface only from the root.
+A package still owns its _rules_: a nested `oxlint.config.ts` / `oxfmt.config.ts` **replaces**
+the root one for that package's files rather than merging, and the root run picks it up. How
+those configs compose, and why they are TypeScript, is in the READMEs of
+[`oxlint-config`](packages/oxlint-config/README.md) and
+[`oxfmt-config`](packages/oxfmt-config/README.md); read them before editing one.
 
-Those nested configs are **TypeScript** (`oxlint.config.ts`, not `.oxlintrc.json`) for one
-reason: only a TS config can `import` a shared preset as a package specifier. Two composition
-traps live there — oxlint's top-level `env` is **not** inherited through `extends`, so each app
-restates its runtime globals; oxfmt has no `extends` at all and silently ignores the key, so its
-presets compose by object spread.
-
-Knip is configured once in the root `knip.json`, with per-workspace settings under `workspaces`.
-It cannot be run from inside a package: started there it cannot see the root `catalog` and
-reports every `catalog:` dependency as unresolved.
+Knip is configured once, in the root `knip.json`, with per-workspace settings under `workspaces`.
 
 ## Adding a package
 
@@ -120,7 +112,8 @@ something, `git grep` its old name across `*.md`, comments and user-facing strin
 no longer holds in the same change. Write down the _why_ and the constraints, not a retelling of
 the code: that is the part that goes stale.
 
-Project-agnostic house rules live in `.claude/rules/` and load automatically:
+Project-agnostic house rules live in `.claude/rules/` and load when you open a TS/JS file; read
+them directly if you are planning code before opening any:
 `module-architecture.md` (folder-per-module, barrels, naming, where a helper goes) and
 `code-comments.md` (comment the _why_, doc the public surface). Plans are persisted through the
 **`plan` skill**, which owns their format and location.

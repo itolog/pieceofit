@@ -9,24 +9,9 @@ model + temperature are seeded from `src/config/model-config/`.
 ## Commands
 
 The repo-wide rules — `bun` as the only runner, and `bun run verify` from the root as the
-finish line before a task is done — are in [the root CLAUDE.md](../../CLAUDE.md). What is
-specific here:
-
-- `bun run test:unit` runs Vitest. The script is deliberately **not** called `test`: `bun test`
-  is Bun's own runner (different runtime, incompatible APIs), and IDE runners drop the `run`
-  word, so a script named `test` would silently start the wrong one.
-- Only `check-types` and `test:unit` exist inside this package — good for a tight loop, but
-  they are not the finish line. There is deliberately no package-level `verify`: it would pass
-  while the rest of the repo is broken.
-
-## Planning
-
-Plans are persisted via the **`plan` skill** — it owns the format, location, and update rules.
-
-## Conventions
-
-Project-agnostic house rules live in `../../.claude/rules/` and load automatically. What
-follows is only what is specific to this repo.
+finish line before a task is done — are in [the root CLAUDE.md](../../CLAUDE.md). Of the checks
+behind `verify`, only `check-types` and `test:unit` run inside this package: good for a tight
+loop, but not the finish line.
 
 ## Invariants
 
@@ -44,9 +29,6 @@ Break one of these and the app still compiles, but misbehaves:
   stay un-retried.
 - In-app commands (`/from`, `/to`, `/model`, `/temp`, `/clear`, `/help`, `/exit`) are handled
   by `parseCommand()` and stop there; only plain text reaches Ollama.
-- Lint, format and dead-code rules are run from the repo root. This package only wires its own
-  presets in `oxlint.config.ts` / `oxfmt.config.ts`, and a nested config **replaces** the root
-  one for these files rather than merging with it.
 
 ## Key Decisions
 

@@ -1,3 +1,8 @@
+---
+paths:
+  - "**/*.{ts,tsx,js,jsx,mts,cts}"
+---
+
 # Module architecture
 
 Portable convention — copy this file into any TypeScript project as-is. Anything

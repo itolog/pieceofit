@@ -11,7 +11,9 @@ existing plan, preserve the format and follow the update rules.
 
 ## Location
 
-- **Default: `plans/`** (git-tracked — plans are committed with the repo).
+- **Default: `plans/` inside the app the work belongs to** (`apps/<app>/plans/`), or `plans/`
+  at the repo root for work that spans the repo. Plans are git-tracked and committed with the
+  repo.
 - **Override** per request: if the user names a target path/folder
   (e.g. "put the plan in `docs/`"), use that instead.
 - One file per plan, kebab-case name describing the work
